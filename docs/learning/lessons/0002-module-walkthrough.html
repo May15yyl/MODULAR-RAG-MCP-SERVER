@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第 2 课 · 一个问题经过哪些模块</title><link rel="stylesheet" href="../assets/learning.css"><script src="../assets/quiz.js" defer></script></head><body><main>
+<nav><a href="../reference/module-map.html">八模块速查表</a> · <a href="0001-rag-boundaries.html">上一课</a></nav>
+<header><p class="eyebrow">LESSON 02 · 约 5 分钟</p><h1>跟着“锣鼓点”看模块配合</h1><p>本课只练一个能力：把一次操作对应到正确模块。深入每个算法留到后面的逐模块练习。</p></header>
+<h2>先准备资料：ingestion</h2><p>本轮只在内存中解析和分块，没有重复写入知识库。实际调用 <code>PdfLoader(extract_images=False).load(path)</code>，得到 Document；再调用 <code>DocumentChunker(settings).split_document(document)</code>，得到 Chunk 列表。</p>
+<table><tr><th>文件</th><th>解析文本长度</th><th>分块结果</th></tr><tr><td>锣鼓经短 PDF</td><td>921 字符</td><td>1 块，919 字符</td></tr><tr><td>40 段资料合集</td><td>21,665 字符</td><td>27 块，前五块为 974、963、998、996、969 字符</td></tr></table>
+<p>配置为每块最多 1000 字符、重叠预算 200 字符。PDF 正文字符数与解析文本长度不同，因为提取结果还包含标题、来源、页眉和换行。去掉边缘空白后，短文档片段比解析文本少两个字符。</p>
+<p>完整入库还会调用 <code>batch_processor.process</code> 生成向量和词频，再写入两种索引。阅读依据：<a href="../../../src/ingestion/pipeline.py">pipeline.py</a>、<a href="../../../src/ingestion/chunking/splitters/recursive_splitter.py">recursive_splitter.py</a>。</p>
+<h2>真正问一句：dashboard → retrieval → generation</h2><pre>问题：锣鼓经常用的节奏型称为什么？
+知识库：default
+向量召回：20 个候选
+关键词召回：8 个候选
+交给回答模型：3 个证据片段
+回答：锣鼓常用的节奏型称为「锣鼓点」。[C1][C2]
+耗时：约 2.18 秒，无降级</pre>
+<p>这是 2026-12-05 重新调用真实模型得到的结果，记录在 <a href="../../../logs/module-walkthrough-20261205.json">本轮运行报告</a>。default 里已有多份资料，所以不是先前只有一篇短文时的召回数量。20 和 8 是两路候选数，不能相加当作最终证据数。</p>
+<p>网页表单把问题交给 <a href="../../../src/dashboard/services/qa_service.py">answer_question</a>；它调用 <a href="../../../src/bootstrap.py">build_retrieval</a> 组装检索器，然后让 <a href="../../../src/retrieval/hybrid_search.py">HybridSearch.search</a> 查资料。<a href="../../../src/generation/answer_generator.py">GroundedAnswerGenerator</a> 给实际证据编号，再把问题和正文交给模型。</p>
+<h2>其他模块在哪里参与？</h2><p><strong>providers：</strong>当前向量请求交给百炼，回答请求交给 DeepSeek，片段通过 Chroma 读取。它负责具体后端调用，而 retrieval 负责组织怎样搜索。</p><p><strong>observability：</strong>用 TraceContext 记录阶段数据和时间，再由 TraceCollector 写入日志，网页“检索记录”才能回看过程。</p><p><strong>evaluation：</strong>普通问答不必自动打分。本轮另造两个片段 ID：正确结果排第二，调用 CustomEvaluator 后得到 hit_rate=1、mrr=0.5。这只说明公式如何工作，不是实际知识库质量成绩。</p><p><strong>mcp_server：</strong>让外部助手通过 query_knowledge_hub 调用检索，接收资料和引用。本轮没有连接外部 MCP 客户端；这个模块的说明来自 <a href="../../../src/mcp_server/tools/query_knowledge_hub.py">实际工具实现</a>。</p>
+<h2>试着分清职责</h2>
+<div class="quiz" data-answer="b" data-explanation="找到正确片段属于 retrieval；把片段组织成答案属于 generation。这里只是定位起点，不代表所有错误都只由该模块造成。"><p>检索原文包含“锣鼓点”，回答却说成别的内容，先看哪个模块？</p><label><input type="radio" name="module2" value="a">入库模块</label><label><input type="radio" name="module2" value="b">生成模块</label><label><input type="radio" name="module2" value="c">评估模块</label><button type="button">检查答案</button><output aria-live="polite"></output></div>
+<footer>主阅读材料：<a href="../../../src/dashboard/services/qa_service.py">qa_service.py 的 answer_question</a>。先找到“输入、输出、关键调用”的中文说明，再顺着调用读下去。遇到任何不清楚的地方，可以直接在聊天中问；下一步从 ingestion 的 Document → Chunk 开始深入。</footer>
+</main></body></html>

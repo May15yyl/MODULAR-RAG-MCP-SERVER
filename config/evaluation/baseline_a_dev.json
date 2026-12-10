@@ -1,0 +1,217 @@
+{
+  "version": "1.0",
+  "split": "development",
+  "collection": "demo_zh",
+  "description": "12 manually specified development questions on one inspected synthetic technical guide. Not a held-out benchmark; no cross-document generalization claim.",
+  "test_cases": [
+    {
+      "case_id": "A01",
+      "category": "single_section",
+      "query": "分块过大和过小分别有什么问题？",
+      "answerable": true,
+      "expected_chunk_ids": [
+        "535df8ca_0004_7b2b18df"
+      ],
+      "evidence_groups": [
+        [
+          "535df8ca_0004_7b2b18df"
+        ]
+      ],
+      "reference_answer": "过大增加检索噪声、降低上下文利用率；过小丢失语义上下文、影响连贯性。",
+      "expected_sources": [
+        "chinese_technical_doc.pdf"
+      ]
+    },
+    {
+      "case_id": "A02",
+      "category": "single_section",
+      "query": "文档介绍了哪四种常见分块方法，各适合什么场景？",
+      "answerable": true,
+      "expected_chunk_ids": [
+        "535df8ca_0004_7b2b18df"
+      ],
+      "evidence_groups": [
+        [
+          "535df8ca_0004_7b2b18df"
+        ]
+      ],
+      "reference_answer": "固定长度适合结构简单纯文本；递归切分适合通用文档；语义分块适合长文档和多主题；Markdown切分适合Markdown技术文档。",
+      "expected_sources": [
+        "chinese_technical_doc.pdf"
+      ]
+    },
+    {
+      "case_id": "A03",
+      "category": "single_section",
+      "query": "RRF 为什么能够融合不同检索方法的结果，平滑常数默认是多少？",
+      "answerable": true,
+      "expected_chunk_ids": [
+        "535df8ca_0006_df4bf3d1"
+      ],
+      "evidence_groups": [
+        [
+          "535df8ca_0006_df4bf3d1"
+        ]
+      ],
+      "reference_answer": "RRF融合排名而非原始分数，不依赖分数量纲；默认平滑常数为60。",
+      "expected_sources": [
+        "chinese_technical_doc.pdf"
+      ]
+    },
+    {
+      "case_id": "A04",
+      "category": "single_section",
+      "query": "BM25 用什么统计量计算相关性，适合什么匹配任务？",
+      "answerable": true,
+      "expected_chunk_ids": [
+        "535df8ca_0006_df4bf3d1"
+      ],
+      "evidence_groups": [
+        [
+          "535df8ca_0006_df4bf3d1"
+        ]
+      ],
+      "reference_answer": "使用词频TF和逆文档频率IDF，擅长精确关键词匹配，特别是专有名词。",
+      "expected_sources": [
+        "chinese_technical_doc.pdf"
+      ]
+    },
+    {
+      "case_id": "A05",
+      "category": "single_section",
+      "query": "Bi-Encoder 和 Cross-Encoder 的输入方式和速度精度取舍是什么？",
+      "answerable": true,
+      "expected_chunk_ids": [
+        "535df8ca_0007_04424aec"
+      ],
+      "evidence_groups": [
+        [
+          "535df8ca_0007_04424aec"
+        ]
+      ],
+      "reference_answer": "Bi-Encoder分别编码查询和文档，速度快；Cross-Encoder将二者拼接输入进行细粒度交互，更精确但较慢，常用于精排。",
+      "expected_sources": [
+        "chinese_technical_doc.pdf"
+      ]
+    },
+    {
+      "case_id": "A06",
+      "category": "single_section",
+      "query": "Modular RAG 如何让组件可以独立替换？",
+      "answerable": true,
+      "expected_chunk_ids": [
+        "535df8ca_0003_18cce156"
+      ],
+      "evidence_groups": [
+        [
+          "535df8ca_0003_18cce156"
+        ]
+      ],
+      "reference_answer": "各模块定义抽象接口，通过工厂模式和配置文件实例化，允许切换模型和重排序策略。",
+      "expected_sources": [
+        "chinese_technical_doc.pdf"
+      ]
+    },
+    {
+      "case_id": "A07",
+      "category": "single_section",
+      "query": "这份技术指南列出的三个 MCP 工具分别叫什么？",
+      "answerable": true,
+      "expected_chunk_ids": [
+        "535df8ca_0008_7b4a89e0"
+      ],
+      "evidence_groups": [
+        [
+          "535df8ca_0008_7b4a89e0"
+        ]
+      ],
+      "reference_answer": "query_knowledge_hub、list_collections、get_document_summary。",
+      "expected_sources": [
+        "chinese_technical_doc.pdf"
+      ]
+    },
+    {
+      "case_id": "A08",
+      "category": "single_section",
+      "query": "语义缓存如何降低重复查询的成本？",
+      "answerable": true,
+      "expected_chunk_ids": [
+        "535df8ca_0010_2dac76da"
+      ],
+      "evidence_groups": [
+        [
+          "535df8ca_0010_2dac76da"
+        ]
+      ],
+      "reference_answer": "比较查询向量与历史缓存的相似度，超过阈值直接返回缓存，避免重复Embedding计算和LLM调用。",
+      "expected_sources": [
+        "chinese_technical_doc.pdf"
+      ]
+    },
+    {
+      "case_id": "A09",
+      "category": "multi_section",
+      "query": "结合检索和重排序两章，说明 BM25 与 Cross-Encoder 分别解决什么问题。",
+      "answerable": true,
+      "expected_chunk_ids": [
+        "535df8ca_0006_df4bf3d1",
+        "535df8ca_0007_04424aec"
+      ],
+      "evidence_groups": [
+        [
+          "535df8ca_0006_df4bf3d1"
+        ],
+        [
+          "535df8ca_0007_04424aec"
+        ]
+      ],
+      "reference_answer": "BM25通过关键词统计补充精确匹配；Cross-Encoder对召回候选进行查询文档交互建模，用更多计算换取精排准确性。",
+      "expected_sources": [
+        "chinese_technical_doc.pdf"
+      ]
+    },
+    {
+      "case_id": "A10",
+      "category": "multi_section",
+      "query": "分块过小会造成什么问题，Chunk Refiner 和 Metadata Enricher 如何改善片段？",
+      "answerable": true,
+      "expected_chunk_ids": [
+        "535df8ca_0004_7b2b18df",
+        "535df8ca_0005_33242b9f"
+      ],
+      "evidence_groups": [
+        [
+          "535df8ca_0004_7b2b18df"
+        ],
+        [
+          "535df8ca_0005_33242b9f"
+        ]
+      ],
+      "reference_answer": "过小丢失语义上下文；Refiner改写润色使片段自包含，Enricher补充标题、摘要和标签来辅助过滤排序。",
+      "expected_sources": [
+        "chinese_technical_doc.pdf"
+      ]
+    },
+    {
+      "case_id": "A11",
+      "category": "unanswerable",
+      "query": "这份指南中项目线上实测的 P95 响应延迟具体是多少毫秒？",
+      "answerable": false,
+      "expected_chunk_ids": [],
+      "evidence_groups": [],
+      "reference_answer": "资料没有提供线上实测P95延迟，无法给出具体数值。",
+      "expected_sources": []
+    },
+    {
+      "case_id": "A12",
+      "category": "unanswerable",
+      "query": "该项目在 2026 年 10 月总共支出了多少元 API 费用？",
+      "answerable": false,
+      "expected_chunk_ids": [],
+      "evidence_groups": [],
+      "reference_answer": "资料没有提供该月API支出，无法给出金额。",
+      "expected_sources": []
+    }
+  ],
+  "corpus_sha256": "a861c272c7187ee8487687f3ab246e99df2a56243dbe878975a949194e02e9b3"
+}

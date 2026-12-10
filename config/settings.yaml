@@ -1,0 +1,48 @@
+# Keys are read from process environment; do not paste secrets here.
+llm:
+  provider: deepseek
+  model: deepseek-flash
+  temperature: 0.0
+  max_tokens: 4096
+embedding:
+  provider: dashscope
+  model: text-embedding-v4
+  dimensions: 1024
+  base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
+vision_llm:
+  enabled: false
+  provider: openai
+  model: disabled
+  max_image_size: 2048
+vector_store:
+  provider: chroma
+  persist_directory: ./data/db/chroma
+  collection_name: knowledge_hub
+retrieval:
+  dense_top_k: 20
+  sparse_top_k: 20
+  fusion_top_k: 10
+  rrf_k: 60
+rerank:
+  enabled: false
+  provider: none
+  model: disabled
+  top_k: 5
+evaluation:
+  enabled: false
+  provider: custom
+  metrics: [hit_rate, mrr]
+observability:
+  log_level: INFO
+  trace_enabled: true
+  trace_file: ./logs/traces.jsonl
+  structured_logging: true
+ingestion:
+  chunk_size: 1000
+  chunk_overlap: 200
+  splitter: recursive
+  batch_size: 10
+  chunk_refiner:
+    use_llm: false
+  metadata_enricher:
+    use_llm: false

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RAG 术语与入口速查</title><link rel="stylesheet" href="../assets/learning.css"></head><body><main>
+<nav><a href="../lessons/0001-rag-boundaries.html">返回第一课</a></nav>
+<header><p class="eyebrow">REFERENCE · 01</p><h1>术语与入口速查</h1><p>用于复习；练习时先尝试回忆，再打开本页。</p></header>
+<table><thead><tr><th>术语</th><th>本课程中的含义</th></tr></thead><tbody>
+<tr><td>Document（文档）</td><td>解析后的整份文档对象，包含文本与元数据。</td></tr>
+<tr><td>Chunk（片段）</td><td>分块后的文本单元，保留来源信息。</td></tr>
+<tr><td>Embedding（向量表示）</td><td>编码器把文本转成的数值向量；用于相似性检索，不等同于原文。</td></tr>
+<tr><td>Ingestion（入库）</td><td>把文档加工为可检索的数据和索引。</td></tr>
+<tr><td>Retrieval（检索）</td><td>按问题从已有索引找出候选片段。</td></tr>
+<tr><td>Generation（生成）</td><td>模型依据问题和证据组织回答。</td></tr>
+<tr><td>MCP 工具响应</td><td>本项目查询工具返回的片段、引用和可选图片；与调用回答模型生成答案是两个步骤。</td></tr>
+</tbody></table>
+<h2>从哪里开始读</h2><p><a href="../../../src/types.py">types.py</a> 看数据；<a href="../../../src/ingestion/pipeline.py">pipeline.py</a> 看入库；<a href="../../../src/retrieval/hybrid_search.py">hybrid_search.py</a> 看检索；<a href="../../../src/generation/answer_generator.py">answer_generator.py</a> 看评估中的生成。</p>
+<footer>定义依据本地实现；生成与外部检索结合的背景见 <a href="https://arxiv.org/abs/2005.11401">RAG 原论文</a>。不清楚的术语可以直接问教学助手。</footer>
+</main></body></html>

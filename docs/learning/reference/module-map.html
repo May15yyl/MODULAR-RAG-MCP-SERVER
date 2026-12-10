@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RAG 八个模块速查</title><link rel="stylesheet" href="../assets/learning.css"></head><body><main>
+<header><p class="eyebrow">模块地图 · 用户确认 · 2026-12-05</p><h1>八个模块，各管一件事</h1><p>前三个负责准备资料、寻找资料和根据资料回答；其他模块提供调用模型、操作界面、检查效果和排查问题等能力。</p></header>
+<table><thead><tr><th>模块</th><th>输入 → 做什么 → 输出</th><th>核心代码</th></tr></thead><tbody>
+<tr><td>ingestion</td><td>PDF → 解析、切块、生成向量和词频、写索引 → 可检索的片段</td><td><a href="../../../src/ingestion/pipeline.py">IngestionPipeline.run</a></td></tr>
+<tr><td>retrieval</td><td>问题与知识库 → 向量和关键词检索、融合排名 → 相关片段列表</td><td><a href="../../../src/retrieval/hybrid_search.py">HybridSearch.search</a></td></tr>
+<tr><td>generation</td><td>问题与证据原文 → 调用回答模型 → 答案、引用和是否拒答</td><td><a href="../../../src/generation/answer_generator.py">GroundedAnswerGenerator.__call__</a></td></tr>
+<tr><td>providers</td><td>统一的模型或存储请求 → 转成具体后端调用 → 向量、模型回复或数据库结果</td><td><a href="../../../src/providers/embedding/embedding_factory.py">EmbeddingFactory</a>、<a href="../../../src/providers/storage/vector_store/chroma_store.py">ChromaStore</a></td></tr>
+<tr><td>dashboard</td><td>网页上的输入和点击 → 调用对应业务流程 → 页面结果</td><td><a href="../../../src/dashboard/services/qa_service.py">answer_question</a></td></tr>
+<tr><td>evaluation</td><td>题集、参考答案和正确证据标注 → 运行并比较结果 → 指标与逐题报告</td><td><a href="../../../src/evaluation/runner.py">EvalRunner.run_cases</a></td></tr>
+<tr><td>observability</td><td>各阶段数据和时间 → 记录并保存 → 可查看的日志与追踪</td><td><a href="../../../src/observability/trace/trace_context.py">TraceContext</a>、<a href="../../../src/observability/trace/trace_collector.py">TraceCollector</a></td></tr>
+<tr><td>mcp_server</td><td>外部助手的工具请求 → 调用检索并包装结果 → MCP 资料与引用响应</td><td><a href="../../../src/mcp_server/tools/query_knowledge_hub.py">QueryKnowledgeHubTool.execute</a></td></tr>
+</tbody></table>
+<p class="callout">不是八个模块依次执行。providers 被多个业务模块调用，observability 记录执行过程，网页和 MCP 是不同的使用入口。当前 MCP 查询工具返回资料，答案可由调用它的外部助手生成。</p>
+<p>保留原则：前三个是业务核心；providers 是其依赖；网页、评估和追踪正在使用。MCP 是可选入口，但不能只删目录而不修改依赖和测试。</p>
+<footer><a href="../lessons/0002-module-walkthrough.html">看实际例子</a> · <a href="rag-glossary.html">术语速查</a></footer>
+</main></body></html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第 1 课 · 分清入库、检索与生成</title><link rel="stylesheet" href="../assets/learning.css"><script src="../assets/quiz.js" defer></script></head><body><main>
+<nav><a href="#practice">跳到练习</a> · <a href="../reference/rag-glossary.html">术语速查</a> · <a href="../MISSION.md">学习目标</a></nav>
+<header><p class="eyebrow">MODULAR RAG · LESSON 01 · 约 8 分钟</p><h1>分清入库、检索与生成</h1><p>本课只练一个能力：看到需求或故障，能找到该读的代码入口。它同时帮助你回答面试中的架构问题，以及独立定位代码。</p></header>
+<section><h2>01 / 沿着一个问题走</h2><p>我们已经查询过：“分块过大和过小分别有什么问题？”成功重试时，第一条结果来自中文技术指南第三章。这说明找到了相关片段，尚不等于模型已经生成完整答案。</p>
+<div class="route"><strong>提前准备</strong><div>PDF → 解析 → Document → 分块为 Chunk → 加工、编码 → Chroma 与 BM25 索引<br><small>入口：<a href="../../../src/ingestion/pipeline.py">IngestionPipeline.run()</a>；对象定义：<a href="../../../src/types.py">types.py</a>。</small></div></div>
+<div class="route"><strong>每次查询</strong><div>新问题 → 查询处理 → 向量与关键词检索 → 融合 → 相关片段<br><small>入口：<a href="../../../src/retrieval/hybrid_search.py">HybridSearch.search()</a>。其后可选重排。</small></div></div>
+<div class="route"><strong>组织答案</strong><div>问题 + 找到的证据 → 语言模型 → 带引用的答案<br><small>评估入口：<a href="../../../src/generation/answer_generator.py">GroundedAnswerGenerator.__call__()</a>。</small></div></div>
+<p class="callout">本项目入库是在建立索引，没有训练模型。换一个问题，通常只需查询已有索引；换了文档内容，则需要更新相应索引。</p>
+<p>检索增强生成把外部检索资料引入生成过程。原论文还包含训练方案；本项目使用已有模型 API，不能把二者视为完全相同的实现。背景阅读：<a href="https://arxiv.org/abs/2005.11401">Lewis 等人的 RAG 原论文摘要</a>。</p></section>
+<section><h2>02 / 跟函数，不先背目录</h2><p>阅读工程代码时，先问：<strong>输入是什么、输出是什么、内部调用了谁？</strong> 本课暂不展开工厂模式和异步语法。</p>
+<p>在 <a href="../../../src/mcp_server/tools/query_knowledge_hub.py">query_knowledge_hub.py</a> 搜索 <code>async def execute</code>，再搜索 <code>self._response_builder.build</code>。这里用检索结果构造 MCP 响应。</p>
+<pre>response = self._response_builder.build(
+    results=results,
+    query=query,
+    collection=effective_collection,
+)</pre>
+<p>再到 <a href="../../../src/generation/answer_generator.py">answer_generator.py</a> 搜索 <code>self.llm.chat</code>。这个调用才把问题和证据交给回答模型。在当前项目中，MCP 查询工具返回资料，客户端 AI 可以再据此回答；评估链路则显式调用上述生成器。</p>
+<details><summary>辅助提示：怎么判断是不是调用模型？</summary><p>看调用目标和参数，不凭函数名猜。<code>ResponseBuilder.build()</code> 组织内容与引用；<code>self.llm.chat()</code> 接收 system/user 消息并调用语言模型。检索也可能调用向量模型，因此“请求了模型 API”不一定就是“生成了答案”。</p></details></section>
+<section id="practice"><h2>03 / 关掉速查，再作判断</h2><p>选完后点“检查”，立即看解释。答案不会自动写回项目；请把最后一道代码定位题的答案发给教学助手。</p>
+<div class="quiz" data-answer="b" data-explanation="文档和索引未变，处理新问题并查询即可；向量检索通常还需要计算问题向量。"><h3>1. PDF 已入库，仅更换问题，通常需要？</h3><label><input type="radio" name="q1" value="a"> 重新处理文档</label><label><input type="radio" name="q1" value="b"> 查询已有索引</label><label><input type="radio" name="q1" value="c"> 重新训练模型</label><button type="button">检查</button><output aria-live="polite"></output></div>
+<div class="quiz" data-answer="c" data-explanation="当前 MCP 查询工具通过 ResponseBuilder 返回检索内容；评估生成器中的 llm.chat 才生成答案。"><h3>2. 当前 MCP 查询工具主要返回什么？</h3><label><input type="radio" name="q2" value="a"> 模型训练权重</label><label><input type="radio" name="q2" value="b"> 完整问答结论</label><label><input type="radio" name="q2" value="c"> 片段来源引用</label><button type="button">检查</button><output aria-live="polite"></output></div>
+<div class="quiz" data-answer="a" data-explanation="HybridSearch.search() 检查 dense_error：向量失败时会使用 sparse_results 并标记降级；有返回结果不代表两路都成功。"><h3>3. 向量接口失败，但 BM25 返回结果，说明？</h3><label><input type="radio" name="q3" value="a"> 检索发生降级</label><label><input type="radio" name="q3" value="b"> 双路全部成功</label><label><input type="radio" name="q3" value="c"> 文档必须重传</label><button type="button">检查</button><output aria-live="polite"></output></div>
+<noscript><p>浏览器未启用 JavaScript，可在聊天中提交三个选择获得反馈。</p></noscript>
+<h3>代码定位题：模型没答好，先查哪里？</h3><p>假设日志已经确认：检索返回的片段完整包含正确答案，但评估输出仍答错。请找出你会先检查的<strong>文件名与函数名</strong>，用一句话说明理由，并指出一处相关调用或提示词作为证据。不需要修改代码或运行付费 API。</p>
+<details><summary>卡住时看一条提示</summary><p>先区分“证据没找到”和“证据没用好”，然后对照本课的三个入口。到对应文件里找消息构造与模型调用。</p></details>
+</section><section><h2>04 / 面试口述练习</h2><p>不看上面的图，用三句话解释本项目：第一句讲如何准备资料，第二句讲如何找资料，第三句讲答案在哪里生成。避免把本地查询工具直接说成完整聊天机器人。</p><p>下一次开始学习时，再不看笔记复述一次；能隔一段时间想起来，比刚读完觉得熟悉更有参考价值。</p></section>
+<footer>首选阅读：<a href="../../../src/retrieval/hybrid_search.py">本项目 HybridSearch.search() 实现</a>，只找检索、降级和融合三个部分。概念补充：<a href="https://arxiv.org/abs/2005.11401">RAG 原论文摘要</a>。复习用 <a href="../reference/rag-glossary.html">术语速查</a>。任何不懂的代码或术语都可以在聊天中追问；课程完成不自动等于掌握。</footer>
+</main></body></html>
